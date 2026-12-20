@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SciBot | AI Science Assistant</title>
+<style>
+:root{--bg:#071426;--panel:#10233d;--panel2:#142b49;--line:#294260;--text:#edf6ff;--muted:#9db2ca;--cyan:#53d6e8;--blue:#5796ff;--green:#6de0b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#12365b 0%,transparent 42%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+.team-banner{min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px 16px;background:linear-gradient(90deg,#0c2946,#123b5b,#0c2946);border-bottom:1px solid #53d6e833;color:#8de8f0;font-size:16px;font-weight:900;letter-spacing:5px;text-align:center}
+header{height:72px;border-bottom:1px solid #ffffff16;display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,20px);position:sticky;top:0;background:#071426eF;backdrop-filter:blur(14px);z-index:3}
+.logo{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:850;letter-spacing:.2px}.logo-mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#071426;font-size:20px}
+nav{display:flex;gap:22px;color:var(--muted);font-size:14px}nav a{color:inherit;text-decoration:none}nav a:hover{color:var(--cyan)}
+main{max-width:1120px;margin:0 auto;padding:48px 22px 70px}.hero{text-align:center;margin:8px auto 34px;max-width:760px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,56px);line-height:1.05;margin:14px 0}.gradient{background:linear-gradient(90deg,#68e4ee,#7ca7ff);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:16px;line-height:1.7;margin:0}
+.assistant{max-width:850px;margin:0 auto;background:linear-gradient(160deg,#122b49,#0d1e35);border:1px solid #36516f;border-radius:22px;padding:22px;box-shadow:0 22px 70px #0005}.assistant-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}.bot-icon{width:44px;height:44px;border-radius:15px;background:#173e58;color:var(--cyan);display:grid;place-items:center;font-size:23px}.assistant-head strong{display:block}.assistant-head small{color:var(--green)}.chat{min-height:260px;max-height:440px;overflow:auto;padding:5px 2px 16px;display:flex;flex-direction:column;gap:14px}.bubble{max-width:88%;padding:14px 16px;border-radius:16px;line-height:1.6;font-size:14px;white-space:pre-wrap}.bot{background:#1a3452;border:1px solid #2c4968;align-self:flex-start;border-bottom-left-radius:5px}.user{background:linear-gradient(135deg,#246b9d,#315fbd);align-self:flex-end;border-bottom-right-radius:5px}.bubble strong{color:#8de8f0}.input-area{border:1px solid #36516f;background:#091a2e;border-radius:16px;padding:10px;display:flex;gap:10px}.input-area textarea{resize:vertical;min-height:48px;max-height:130px;flex:1;background:transparent;border:0;outline:0;color:var(--text);font:inherit;padding:9px}.input-area textarea::placeholder{color:#7890aa}.send{border:0;border-radius:12px;padding:0 19px;background:linear-gradient(135deg,var(--cyan),#7ba7ff);color:#071426;font-weight:850;cursor:pointer}.send:disabled{opacity:.5;cursor:not-allowed}.note{font-size:11px;color:#8299b3;margin:10px 4px 0;line-height:1.5}.suggestions{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0 0}.chip{border:1px solid #34516f;background:#102943;color:#cce6fa;border-radius:999px;padding:8px 12px;font-size:12px;cursor:pointer}.chip:hover{border-color:var(--cyan);color:var(--cyan)}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:28px auto 0;max-width:850px}.feature{background:#0d2038;border:1px solid #203b59;border-radius:16px;padding:18px}.feature .ico{font-size:22px}.feature h3{font-size:15px;margin:10px 0 5px}.feature p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+@media(max-width:650px){nav{display:none}.features{grid-template-columns:1fr}.assistant{padding:15px}.bubble{max-width:96%}.send{padding:0 13px}}
+
+.lab-wrap{max-width:1000px;margin:34px auto 0;background:linear-gradient(160deg,#102944,#0b1d33);border:1px solid #34516f;border-radius:22px;padding:22px;box-shadow:0 18px 55px #0004}
+.lab-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.lab-title h2{margin:0;font-size:25px}.lab-title p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.lab-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.lab-tab{border:1px solid #34516f;background:#102943;color:#cce6fa;border-radius:11px;padding:10px 13px;cursor:pointer;font-weight:700}.lab-tab.active{background:linear-gradient(135deg,#53d6e8,#7ba7ff);color:#071426;border-color:transparent}
+.lab-stage{background:#071426;border:1px solid #294260;border-radius:16px;min-height:260px;display:grid;place-items:center;overflow:hidden;padding:12px}.lab-stage canvas{width:100%;max-width:760px;height:260px;display:block}
+.lab-controls{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:16px}.lab-control{flex:1;min-width:180px;background:#0a1b30;border:1px solid #294260;border-radius:12px;padding:12px}.lab-control label{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#cce6fa;margin-bottom:8px}.lab-control input{width:100%;accent-color:#53d6e8}.lab-action{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(135deg,#53d6e8,#7ba7ff);color:#071426;font-weight:800;cursor:pointer}.lab-explain{color:#c4d7eb;font-size:13px;line-height:1.6;margin:14px 2px 0}.lab-explain strong{color:#8de8f0}
+@media(max-width:650px){.lab-wrap{padding:15px}.lab-stage{padding:4px;min-height:220px}.lab-stage canvas{height:220px}.lab-title h2{font-size:21px}}
+.team-footer{max-width:1120px;margin:0 auto;padding:24px 22px 32px;text-align:center;border-top:1px solid #ffffff18;color:var(--muted)}
+.team-footer .team-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--cyan);font-weight:800;margin-bottom:11px}
+.team-footer .members{font-size:14px;color:#d8e8f7;font-weight:650;letter-spacing:.4px}
+.team-footer .dot{color:var(--cyan);padding:0 9px}
+@media(max-width:480px){.team-footer .members{line-height:2.2}.team-footer .dot{padding:0 5px}}
+
+
+/* SciBot visual refresh: new palette and page composition. Functionality is unchanged. */
+:root{
+  --bg:#f4f1ea;
+  --panel:#ffffff;
+  --panel2:#f8f6f1;
+  --line:#ded8cd;
+  --text:#20243a;
+  --muted:#6f7182;
+  --cyan:#5b4bdb;
+  --blue:#ed765b;
+  --green:#21866f;
+}
+body{
+  background:
+    radial-gradient(ellipse at 8% 12%,rgba(91,75,219,.13),transparent 30%),
+    radial-gradient(ellipse at 92% 38%,rgba(237,118,91,.12),transparent 27%),
+    var(--bg);
+  color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,"Segoe UI",Arial,sans-serif;
+}
+.team-banner{
+  min-height:42px;
+  background:#29254c;
+  color:#fff;
+  border:0;
+  letter-spacing:6px;
+  font-size:14px;
+}
+header{
+  height:78px;
+  padding:0 max(7vw,22px);
+  background:rgba(255,255,255,.92);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 5px 24px rgba(38,34,64,.05);
+}
+.logo{font-size:22px;color:#29254c;letter-spacing:-.5px}
+.logo-mark{
+  width:40px;height:40px;border-radius:13px;
+  background:#5b4bdb;color:#fff;
+  box-shadow:0 6px 14px rgba(91,75,219,.24);
+}
+nav{color:#77758a;font-weight:650}
+nav a:hover{color:#5b4bdb}
+main{max-width:1180px;padding:54px 26px 76px}
+.hero{
+  max-width:920px;
+  margin:0 auto 34px;
+  padding:40px 30px 36px;
+  text-align:left;
+  border:1px solid #e4ded5;
+  border-radius:28px;
+  background:linear-gradient(115deg,#fff 0%,#fff 60%,#f0edff 100%);
+  box-shadow:0 18px 48px rgba(50,42,85,.07);
+}
+.eyebrow{
+  color:#5b4bdb;
+  letter-spacing:2.3px;
+}
+.hero h1{
+  font-size:clamp(36px,6vw,62px);
+  line-height:1.02;
+  letter-spacing:-2px;
+  margin:16px 0;
+  color:#24213e;
+}
+.gradient{
+  background:linear-gradient(90deg,#5b4bdb,#e36f59);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{max-width:700px;color:#707184;font-size:16px;line-height:1.75}
+.assistant{
+  max-width:920px;
+  background:#fff;
+  border:1px solid #ded9e9;
+  border-radius:24px;
+  padding:26px;
+  box-shadow:0 18px 48px rgba(50,42,85,.08);
+}
+.assistant-head{padding-bottom:16px;border-bottom:1px solid #eeeaf3}
+.bot-icon{
+  width:48px;height:48px;border-radius:16px;
+  background:#eeeaff;color:#5b4bdb;
+}
+.assistant-head strong{color:#282542;font-size:16px}
+.assistant-head small{color:#21866f}
+.chat{
+  min-height:260px;
+  max-height:440px;
+  padding:18px 5px 20px;
+}
+.bubble{
+  border-radius:18px;
+  padding:14px 17px;
+  color:#303047;
+  line-height:1.65;
+  box-shadow:0 3px 10px rgba(40,35,70,.04);
+}
+.bot{
+  background:#f1effa;
+  border:1px solid #e4e0f3;
+  border-bottom-left-radius:6px;
+}
+.user{
+  background:#5b4bdb;
+  color:#fff;
+  border-bottom-right-radius:6px;
+}
+.bubble strong{color:#5141c5}
+.input-area{
+  background:#faf9fc;
+  border:1px solid #dcd7e9;
+  border-radius:17px;
+  padding:9px;
+}
+.input-area textarea{color:#25243b}
+.input-area textarea::placeholder{color:#9693a5}
+.send{
+  background:#5b4bdb;
+  color:#fff;
+  border-radius:13px;
+  min-height:46px;
+  transition:transform .18s,background .18s;
+}
+.send:hover{background:#4939c5;transform:translateY(-1px)}
+.note{color:#858395}
+.suggestions{gap:9px}
+.chip{
+  background:#f5f3fb;
+  border:1px solid #e1ddef;
+  color:#514b71;
+  border-radius:12px;
+  padding:9px 13px;
+}
+.chip:hover{border-color:#5b4bdb;color:#5b4bdb;background:#efedff}
+.features{
+  max-width:920px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin-top:24px;
+}
+.feature{
+  background:#fff;
+  border:1px solid #e4ded5;
+  border-radius:20px;
+  padding:21px;
+  box-shadow:0 8px 25px rgba(50,42,85,.045);
+}
+.feature .ico{
+  width:43px;height:43px;display:grid;place-items:center;
+  background:#f0edff;border-radius:13px;font-size:21px;
+}
+.feature h3{color:#292641;font-size:16px}
+.feature p{color:#777789;font-size:13px;line-height:1.6}
+.lab-wrap{
+  max-width:1040px;
+  margin:34px auto 0;
+  background:#fff;
+  border:1px solid #ded9e9;
+  border-radius:24px;
+  padding:26px;
+  box-shadow:0 18px 48px rgba(50,42,85,.07);
+}
+.lab-title h2{color:#292641;font-size:28px;letter-spacing:-.7px}
+.lab-title p{color:#777789}
+.lab-tabs{gap:9px;margin:20px 0}
+.lab-tab{
+  background:#f5f3fb;
+  border:1px solid #e2deed;
+  color:#514b71;
+  border-radius:12px;
+}
+.lab-tab.active{
+  background:#5b4bdb;
+  color:#fff;
+  border-color:#5b4bdb;
+}
+.lab-stage{
+  background:#29254c;
+  border:1px solid #39345e;
+  border-radius:18px;
+  min-height:270px;
+}
+.lab-controls{gap:12px}
+.lab-control{
+  background:#faf9fc;
+  border:1px solid #e5e0ef;
+  border-radius:14px;
+}
+.lab-control label{color:#4b4962}
+.lab-control input{accent-color:#5b4bdb}
+.lab-action{
+  background:#ed765b;
+  color:#fff;
+  border-radius:12px;
+}
+.lab-explain{color:#68677a}
+.lab-explain strong{color:#5b4bdb}
+.team-footer{
+  max-width:none;
+  margin:30px 0 0;
+  padding:30px 22px 36px;
+  background:#29254c;
+  border:0;
+  color:#c9c5df;
+}
+.team-footer .team-label{color:#b7adff}
+.team-footer .members{color:#fff;font-size:15px}
+.team-footer .dot{color:#ff9b82}
+@media(max-width:700px){
+  header{height:68px;padding:0 18px}
+  main{padding:30px 14px 52px}
+  .hero{padding:29px 20px 26px;border-radius:21px;margin-bottom:22px}
+  .hero h1{letter-spacing:-1.2px}
+  .assistant{padding:17px;border-radius:20px}
+  .features{grid-template-columns:1fr;gap:11px}
+  .feature{display:flex;align-items:flex-start;gap:14px;padding:16px}
+  .feature .ico{flex:0 0 43px}
+  .feature h3{margin:2px 0 5px}
+  .lab-wrap{padding:17px;border-radius:20px}
+  .lab-stage{min-height:220px}
+  .lab-stage canvas{height:220px}
+}
+
+
+/* Deep-space dark theme override */
+:root{
+  --bg:#080d1b;
+  --panel:#111a2d;
+  --panel2:#172238;
+  --line:#263650;
+  --text:#eaf1ff;
+  --muted:#9aa9c2;
+  --cyan:#66e4ff;
+  --blue:#8c7bff;
+  --green:#56d6a5;
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(91,115,255,.18),transparent 32%),
+    radial-gradient(ellipse at 88% 35%,rgba(31,202,214,.10),transparent 30%),
+    #080d1b;
+  color:#eaf1ff;
+}
+.team-banner{
+  background:#050914;
+  color:#8cecff;
+  border-bottom:1px solid #263650;
+}
+header{
+  background:rgba(12,19,35,.96);
+  border-bottom:1px solid #263650;
+  box-shadow:0 8px 28px rgba(0,0,0,.24);
+}
+.logo{color:#f1f5ff}
+.logo-mark{
+  background:linear-gradient(135deg,#7164ff,#26c9d8);
+  color:#07101f;
+  box-shadow:0 7px 18px rgba(60,190,255,.2);
+}
+nav{color:#aab8d0}
+nav a:hover{color:#75e6ff}
+.hero{
+  background:linear-gradient(120deg,#111b31 0%,#121c33 62%,#1b2145 100%);
+  border:1px solid #2b3b59;
+  box-shadow:0 20px 55px rgba(0,0,0,.24);
+}
+.eyebrow{color:#73e5ff}
+.hero h1{color:#f1f5ff}
+.gradient{
+  background:linear-gradient(90deg,#73e5ff,#a899ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{color:#aab8d0}
+.assistant{
+  background:#111b30;
+  border:1px solid #2a3b59;
+  box-shadow:0 20px 55px rgba(0,0,0,.25);
+}
+.assistant-head{border-bottom:1px solid #293a56}
+.assistant-head strong{color:#edf3ff}
+.assistant-head small{color:#56d6a5}
+.bot-icon{background:#202a50;color:#8cbdff}
+.chat{color:#eaf1ff}
+.bubble{color:#eaf1ff;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.bot{background:#1b2942;border:1px solid #304565}
+.user{background:linear-gradient(135deg,#6258dc,#397fbd);color:#fff}
+.bubble strong{color:#8ee8ff}
+.input-area{
+  background:#0b1426;
+  border:1px solid #344665;
+}
+.input-area textarea{color:#f1f5ff}
+.input-area textarea::placeholder{color:#8292ae}
+.send{
+  background:linear-gradient(135deg,#7164ff,#2b9fca);
+  color:#fff;
+}
+.send:hover{background:linear-gradient(135deg,#8175ff,#35b2dc)}
+.note{color:#8c9bb6}
+.chip{
+  background:#17243b;
+  border:1px solid #30415f;
+  color:#c4d2e9;
+}
+.chip:hover{border-color:#69dcf4;color:#8cecff;background:#1b2b47}
+.feature{
+  background:#111b30;
+  border:1px solid #2a3b59;
+  box-shadow:0 9px 28px rgba(0,0,0,.16);
+}
+.feature .ico{background:#202a50}
+.feature h3{color:#edf3ff}
+.feature p{color:#9aa9c2}
+.lab-wrap{
+  background:#111b30;
+  border:1px solid #2a3b59;
+  box-shadow:0 20px 55px rgba(0,0,0,.24);
+}
+.lab-title h2{color:#edf3ff}
+.lab-title p{color:#9aa9c2}
+.lab-tab{
+  background:#1a2740;
+  border:1px solid #344665;
+  color:#c4d2e9;
+}
+.lab-tab.active{
+  background:linear-gradient(135deg,#655be2,#277fae);
+  color:#fff;border-color:#6e9ce9;
+}
+.lab-stage{
+  background:#080f20;
+  border:1px solid #2b3d5d;
+}
+.lab-control{
+  background:#17243b;
+  border:1px solid #30415f;
+}
+.lab-control label{color:#dce7fa}
+.lab-control input{accent-color:#75dfff}
+.lab-action{
+  background:linear-gradient(135deg,#dc6d91,#a65cdd);
+  color:#fff;
+}
+.lab-explain{color:#aab8d0}
+.lab-explain strong{color:#83e5ff}
+.team-footer{
+  background:#050914;
+  border-top:1px solid #263650;
+  color:#9aa9c2;
+}
+.team-footer .team-label{color:#75e5ff}
+.team-footer .members{color:#eaf1ff}
+.team-footer .dot{color:#8c7bff}
+
+</style>
+</head>
+<body>
+<div class="team-banner">ARVANT</div>
+<header><div class="logo"><div class="logo-mark">✦</div>SciBot</div><nav><a href="#assistant">Ask SciBot</a><a href="#features">Explore</a></nav></header>
+<main>
+<section class="hero"><div class="eyebrow">Your curious mind's science companion</div><h1>Ask anything.<br><span class="gradient">Explore everything.</span></h1><p>Ask your own science questions in your words. Get clear explanations, examples, and follow-up ideas across physics, chemistry, biology, space, and more.</p></section>
+<section class="assistant" id="assistant">
+<div class="assistant-head"><div class="bot-icon">✧</div><div><strong>SciBot AI Assistant</strong><small id="aiStatus">● Local AI ready to load</small></div></div>
+<div class="chat" id="chat" aria-live="polite"><div class="bubble bot">Hi! I'm SciBot. Ask me any science question, even if it's not in the suggested topics. I'll look up relevant science information and organize it into a clear explanation. What are you curious about?</div></div>
+<div class="input-area"><textarea id="question" rows="2" placeholder="Ask a custom science question..." aria-label="Your science question"></textarea><button class="send" id="send">ASK ↗</button></div>
+<div class="note">SciBot uses a small open-source AI model directly in your browser. The first use downloads a few hundred MB of model files; after that, your browser can reuse its cached files. If local AI cannot start, SciBot falls back to its science reference search.</div>
+<div class="suggestions"><button class="chip">Why is the sky blue?</button><button class="chip">How do black holes form?</button><button class="chip">What is DNA?</button><button class="chip">Why do we get static electricity?</button></div>
+</section>
+<section class="features" id="features">
+<div class="feature"><div class="ico">⚛️</div><h3>Physics</h3><p>Understand forces, energy, light, electricity, and the universe.</p></div>
+<div class="feature"><div class="ico">🧪</div><h3>Chemistry</h3><p>Explore atoms, molecules, reactions, materials, and matter.</p></div>
+<div class="feature"><div class="ico">🧬</div><h3>Biology & Space</h3><p>Learn about living things, cells, ecosystems, planets, and stars.</p></div>
+</section>
+
+<section class="lab-wrap" id="virtual-lab">
+ <div class="lab-title"><div><div class="eyebrow">Interactive science playground</div><h2>Virtual Lab</h2><p>Change the controls, run an experiment, and observe what happens.</p></div><span class="badge" style="color:#6de0b1;font-size:12px;font-weight:800">● SIMULATIONS</span></div>
+ <div class="lab-tabs" role="tablist">
+  <button class="lab-tab active" data-lab="gravity">Gravity</button><button class="lab-tab" data-lab="circuit">Electric circuit</button><button class="lab-tab" data-lab="reflection">Light reflection</button><button class="lab-tab" data-lab="solar">Solar system</button>
+ </div>
+ <div class="lab-stage"><canvas id="labCanvas" width="760" height="260" aria-label="Virtual science experiment simulation"></canvas></div>
+ <div class="lab-controls" id="labControls"></div>
+ <p class="lab-explain" id="labExplain" aria-live="polite"></p>
+</section>
+
+</main>
+<footer class="team-footer"><div class="team-label">Created by Team ARVANT</div><div class="members">Anant <span class="dot">•</span> Anurag <span class="dot">•</span> Vedant</div></footer>
+<script>
+const chat=document.getElementById('chat'), input=document.getElementById('question'), send=document.getElementById('send');
+let lastTopicQuestion = '';
+function normalizeSlang(text){
+ let s=(text||'').toLowerCase().trim();
+ // Expand common chat abbreviations while keeping the original message visible in chat.
+ const replacements=[
+  [/\bu\b/g,'you'],[/\bur\b/g,'your'],[/\bur're\b/g,'you are'],
+  [/\br\b/g,'are'],[/\bpls\b|\bplz\b/g,'please'],
+  [/\bthx\b|\bty\b/g,'thanks'],[/\bbc\b|\bbecause\b/g,'because'],
+  [/\bidk\b/g,'i do not know'],[/\bimo\b|\bimho\b/g,'in my opinion'],
+  [/\bngl\b/g,''],[/\bfr\b/g,''],[/\b rn\b/g,' right now'],
+  [/\blmao\b|\blol\b|\brofl\b/g,''],[/\bwtf\b/g,'what the heck'],
+  [/\bomg\b/g,'oh my gosh'],[/\btbh\b/g,'to be honest'],
+  [/\bbrb\b/g,'be right back'],[/\bafaik\b/g,'as far as i know'],
+  [/\bgtg\b|\bg2g\b/g,'got to go'],[/\bwyd\b/g,'what are you doing'],
+  [/\bhbu\b/g,'how about you'],[/\b rn\b/g,' right now']
+ ];
+ for(const [pattern,replacement] of replacements)s=s.replace(pattern,replacement);
+ return s.replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+}
+
+
+function correctTypos(text){
+ const fixes={
+  'teh':'the','whta':'what','waht':'what','whats':'what','hte':'the',
+  'becuse':'because','becaus':'because','explane':'explain','explainn':'explain',
+  'scince':'science','sciance':'science','gravty':'gravity','gravitty':'gravity',
+  'photosyntesis':'photosynthesis','photosythesis':'photosynthesis',
+  'atmosfere':'atmosphere','molecul':'molecule','moleculs':'molecules',
+  'electon':'electron','electrons':'electrons','blackhole':'black hole',
+  ' temprature':' temperature','temprature':'temperature','enviroment':'environment',
+  'definately':'definitely','recieve':'receive','seperate':'separate',
+  'becuase':'because',' dont':' do not','doesnt':'does not','isnt':'is not',
+  'cant':'cannot','wont':'will not','im':'i am'
+ };
+ let corrected=(text||'').replace(/[A-Za-z']+/g,word=>{
+   const lower=word.toLowerCase();
+   return fixes[lower] || word;
+ });
+ // Correct one-character misspellings in a small, relevant science/learning vocabulary.
+ const vocabulary=['science','gravity','photosynthesis','atom','atoms','molecule','molecules',
+  'electron','proton','neutron','energy','matter','physics','chemistry','biology',
+  'temperature','electricity','circuit','planet','galaxy','oxygen','carbon','evaporation',
+  'condensation','experiment','explain','definition','because','what','which','where',
+  'water','sound','light','force','motion','friction','magnet','magnetic','cell','cells'];
+ function distance(a,b){
+   if(Math.abs(a.length-b.length)>1)return 2;
+   let prev=Array.from({length:b.length+1},(_,i)=>i);
+   for(let i=1;i<=a.length;i++){
+     const cur=[i];
+     for(let j=1;j<=b.length;j++){
+       cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+     }
+     prev=cur;
+   }
+   return prev[b.length];
+ }
+ corrected=corrected.replace(/[A-Za-z']+/g,word=>{
+   const lower=word.toLowerCase();
+   if(lower.length<5 || vocabulary.includes(lower))return word;
+   const matches=vocabulary.filter(candidate=>distance(lower,candidate)===1);
+   if(matches.length!==1)return word;
+   const replacement=matches[0];
+   return word[0]===word[0].toUpperCase()
+     ? replacement[0].toUpperCase()+replacement.slice(1) : replacement;
+ });
+ return {text:corrected, changed:corrected!==text};
+}
+function correctionNote(original, corrected){
+ return original!==corrected ? 'I read that as: “'+corrected+'”. ' : '';
+}
+
+
+// Browser-local AI: SmolLM2-360M-Instruct via Transformers.js.
+// Use WASM/CPU first: WebGPU can stall on older or unsupported graphics drivers.
+let localAIGenerator = null;
+let localAIStartPromise = null;
+let localAIUsingWebGPU = false;
+let activeAIWaitingBubble = null;
+const aiConversation = [];
+
+function setAIStatus(message){
+ const el=document.getElementById('aiStatus');
+ if(el)el.textContent=message;
+ if(activeAIWaitingBubble && activeAIWaitingBubble.isConnected){
+   activeAIWaitingBubble.textContent=message.replace(/^●\s*/,'');
+ }
+}
+async function loadLocalAI(){
+ if(localAIGenerator)return localAIGenerator;
+ if(localAIStartPromise)return localAIStartPromise;
+
+ localAIStartPromise=(async()=>{
+   setAIStatus('● Loading Transformers.js…');
+   const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+
+   // Keep WASM predictable on ordinary school/home PCs without cross-origin isolation.
+   if(env && env.backends && env.backends.onnx && env.backends.onnx.wasm){
+     env.backends.onnx.wasm.numThreads=1;
+   }
+
+   setAIStatus('● Downloading model files…');
+   localAIGenerator=await pipeline(
+     'text-generation',
+     'HuggingFaceTB/SmolLM2-360M-Instruct',
+     {
+       device:'wasm',
+       dtype:'q4',
+       progress_callback: progress => {
+         if(!progress || typeof progress!=='object')return;
+         const file=progress.file ? String(progress.file).split('/').pop() : 'model files';
+         if(progress.status==='progress' && Number.isFinite(progress.progress)){
+           setAIStatus('● Downloading '+file+' · '+Math.round(progress.progress)+'%');
+         }else if(progress.status==='done'){
+           setAIStatus('● Loaded '+file);
+         }else if(progress.status==='initiate'){
+           setAIStatus('● Preparing '+file+'…');
+         }else if(progress.status==='ready'){
+           setAIStatus('● Preparing local AI…');
+         }
+       }
+     }
+   );
+
+   localAIUsingWebGPU=false;
+   setAIStatus('● Local AI ready · CPU');
+   return localAIGenerator;
+ })().catch(error=>{
+   localAIGenerator=null;
+   localAIStartPromise=null;
+   setAIStatus('● Local AI unavailable · reference search fallback');
+   throw error;
+ });
+
+ return localAIStartPromise;
+}
+function extractGeneratedText(result){
+ const generated=result&&result[0]?result[0].generated_text:null;
+ let answerText='';
+ if(Array.isArray(generated)){
+   const assistantMessage=[...generated].reverse().find(message=>message&&message.role==='assistant');
+   answerText=assistantMessage&&assistantMessage.content?assistantMessage.content:'';
+ }else if(typeof generated==='string'){
+   answerText=generated;
+   // Some pipeline versions return the full prompt followed by the completion.
+   const lastAssistant=answerText.lastIndexOf('assistant');
+   if(lastAssistant>=0)answerText=answerText.slice(lastAssistant+'assistant'.length);
+ }
+ return String(answerText||'')
+   .replace(/<\\|im_end\\|>|<\\|endoftext\\|>|<\\|im_start\\|>assistant/gi,'')
+   .trim();
+}
+async function generateLocalAnswer(userText){
+ const generator=await loadLocalAI();
+ aiConversation.push({role:'user',content:userText});
+ const systemMessage={
+   role:'system',
+   content:'You are SciBot, a helpful science learning assistant for school students. Answer the exact question in clear, natural English. Explain ideas accurately with simple examples and step-by-step reasoning when useful. Understand casual chat, common slang, and imperfect spelling without judging the user. Match a casual tone lightly, but do not force slang. Be kind when the user is confused or frustrated. Do not claim to have human feelings. If you are unsure, say so instead of inventing facts. Keep answers focused and readable. For science questions, define important terms and explain why things happen.'
+ };
+ const messages=[systemMessage,...aiConversation.slice(-10)];
+ const result=await generator(messages,{
+   max_new_tokens:220,
+   temperature:0.65,
+   do_sample:true,
+   top_p:0.9,
+   repetition_penalty:1.08
+ });
+ const answerText=extractGeneratedText(result);
+ if(!answerText)throw new Error('The local model returned an empty answer.');
+ aiConversation.push({role:'assistant',content:answerText});
+ if(aiConversation.length>16)aiConversation.splice(0,aiConversation.length-16);
+ return answerText;
+}
+
+function getChatIntent(q){
+ const s=normalizeSlang(q);
+ if(/^(hi|hello|hey|heya|yo|sup|what is up|whats up)$/.test(s)) return 'greeting';
+ if(/^(thanks|thank you|thx|ty)$/.test(s)) return 'thanks';
+ if(/^(bye|goodbye|see you|cya|got to go)$/.test(s)) return 'bye';
+ if(/^(how are you|how r you|how are u|how you doing)$/.test(s)) return 'howareyou';
+ if(/^(who are you|what are you|what is scibot)$/.test(s)) return 'identity';
+ if(/^(help|help me|what can you do)$/.test(s)) return 'help';
+ if(/^(nice|cool|awesome|great|thats cool|that is cool)$/.test(s)) return 'positive';
+ if(/^(are you (a )?(dumbass|idiot|stupid)|you are (a )?(dumbass|idiot|stupid)|dumbass bot|stupid bot|you dumb bot)$/.test(s)) return 'teasing';
+ if(/^(i am confused|im confused|i dont get it|i do not get it|im lost|i am lost)$/.test(s)) return 'confused';
+ return '';
+}
+function emotionalPrefix(q){
+ const s=normalizeSlang(q);
+ if(/\b(confused|dont get|do not get|not understanding|stuck|hard to understand)\b/.test(s))
+   return "No worries. This topic can take a moment to click, so let's break it down. ";
+ if(/\b(stressed|overwhelmed|frustrated|annoyed|upset)\b/.test(s))
+   return "That sounds frustrating. Let's take it one step at a time. ";
+ if(/\b(excited|hyped|cant wait|can't wait|so cool|awesome)\b/.test(s))
+   return "Love the enthusiasm! Here's the interesting part: ";
+ if(/\b(scared|worried|nervous)\b/.test(s))
+   return "It's okay to have questions about it. I'll explain it calmly and clearly. ";
+ if(/\b(lmao|lol|haha|hehe)\b/.test((q||'').toLowerCase()))
+   return "Haha, got you. ";
+ return "";
+}
+function handleChatIntent(q){
+ const intent=getChatIntent(q);
+ const replies={
+  greeting:"Hey! What's up? Ask me a science question, or tell me what you're curious about.",
+  thanks:"You're welcome! Happy to help. What should we explore next?",
+  bye:"See you later! Keep being curious.",
+  howareyou:"I'm doing well and ready to help you learn something. How can I help?",
+  identity:"I'm SciBot, a science-focused learning assistant made by Team ARVANT.",
+  help:"I can explain science topics, answer questions using reference sources, and let you explore the Virtual Lab. Try asking why the sky is blue or how gravity works.",
+  positive:"Nice! Want to explore another topic?",
+  teasing:"I can definitely make mistakes sometimes. If I got something wrong, tell me what happened and I'll try to fix it."
+ };
+ return replies[intent]||null;
+}
+
+function addBubble(text,who){const b=document.createElement('div');b.className='bubble '+who;b.textContent=text;chat.appendChild(b);chat.scrollTop=chat.scrollHeight;return b}
+function answer(q){
+ const s=q.toLowerCase().replace(/[^\w\s]/g,' ').replace(/\s+/g,' ').trim();
+ const rules=[
+  [/sky blue|blue sky|why.*sky.*blue/,"The sky looks blue because of Rayleigh scattering. Sunlight contains many colours. Air molecules scatter shorter blue wavelengths more strongly than longer red wavelengths, so blue light reaches our eyes from across the sky. At sunrise and sunset, sunlight travels through more atmosphere, so much of the blue is scattered away and the sky can look orange or red."],
+  [/black hole|black holes/,"A black hole is a region of space where gravity is so strong that nothing, not even light, can escape once it passes the event horizon. Many form when the core of a very massive star collapses. Scientists study them by observing how they affect nearby stars, gas, and light."],
+  [/\bdna\b|deoxyribo/,"DNA (deoxyribonucleic acid) is a molecule that stores hereditary instructions in living things. Its famous double-helix shape is made of two strands. Sections of DNA called genes help cells make proteins and influence how an organism develops and functions."],
+  [/static electric|static electricity/,"Static electricity is an imbalance of electric charge on an object's surface. It can happen when electrons move from one material to another through rubbing or contact. When the charge suddenly moves, you may see a tiny spark or feel a small shock."],
+  [/photosynthesis|plants.*food/,"Photosynthesis is the process plants, algae, and some bacteria use to capture light energy. In plants, chlorophyll helps use sunlight to turn carbon dioxide and water into sugars, releasing oxygen. The sugar stores energy the plant can use."],
+  [/gravity|gravitational/,"Gravity is the attraction between objects that have mass. It keeps planets in orbit around stars, holds us on Earth's surface, and helps form stars and galaxies. The more mass an object has, the stronger its gravitational effect; distance also matters."],
+  [/atom|atoms|proton|neutron|electron/,"An atom is a basic unit of an element. It has a tiny nucleus containing protons and usually neutrons, with electrons occupying regions around the nucleus. The number of protons determines which element the atom is."],
+  [/molecule|molecules/,"A molecule is a group of two or more atoms chemically bonded together. The atoms can be the same element, like oxygen gas (O₂), or different elements, like water (H₂O). A molecule's structure affects its properties."],
+  [/electric current|electricity|circuit/,"Electric current is the flow of electric charge through a material. In a simple circuit, a battery provides a voltage that drives charge through connected components. A complete conducting path is needed for steady current to flow."],
+  [/sound|hearing|sound wave/,"Sound is a mechanical wave made by vibrations. It travels through a medium such as air, water, or solids as particles pass the vibration along. Sound cannot travel through a vacuum because there are no particles to carry the wave."],
+  [/water cycle|evaporation|condensation/,"The water cycle is the continuous movement of water between Earth's surface and atmosphere. Water evaporates, rises and cools, condenses into clouds, and returns as precipitation. It can then collect in rivers, lakes, oceans, or underground."],
+  [/cell|cells/,"A cell is the smallest unit that can carry out the processes of life. Some organisms consist of one cell, while plants and animals are made of many. Cells contain structures that perform jobs such as releasing energy, making proteins, and storing information."],
+  [/planet|solar system/,"Our solar system contains the Sun, eight planets, their moons, dwarf planets, asteroids, and comets. The planets orbit the Sun because of gravity. The four inner planets are rocky, while the outer planets are much larger and rich in gases or ices."],
+  [/volcano|volcanic/,"A volcano is an opening in Earth's crust where molten rock, gases, and ash can reach the surface. Magma below the surface is called lava after it erupts. Volcanoes are common near tectonic plate boundaries and some hot spots."],
+  [/rainbow/,"A rainbow forms when sunlight enters water droplets, bends (refracts), reflects inside them, and spreads into different colours (dispersion). Different colours bend by slightly different amounts, creating the familiar arc."],
+  [/rust|rusting/,"Rusting is a chemical reaction in which iron reacts with oxygen and water to form hydrated iron oxides. Salt can speed it up by helping the electrochemical reactions happen. Painting or coating iron helps keep water and oxygen away."],
+  [/temperature|heat|thermal energy/,"Temperature tells us how hot or cold something is and is related to the average motion energy of its particles. Heat is energy transferred because of a temperature difference. Heat naturally flows from warmer objects to cooler ones."],
+  [/lightning|thunder/,"Lightning is a large electrical discharge in the atmosphere, often inside storm clouds or between a cloud and the ground. The discharge heats nearby air very quickly; that rapidly expanding air creates the sound wave we hear as thunder."],
+  [/moon.*phase|phases of the moon/,"The Moon's phases happen because, as the Moon orbits Earth, we see different portions of its sunlit half. The Moon does not make its own visible light; it reflects sunlight. A full cycle takes about 29.5 days."],
+  [/machine learning|artificial intelligence|\bai\b/,"Artificial intelligence (AI) is a field of computing that builds systems able to perform tasks that usually require human-like abilities, such as recognizing patterns or understanding language. Machine learning is one approach: a model learns patterns from examples rather than following only hand-written rules."]
+ ];
+ for(const [re,a] of rules){if(re.test(s))return a}
+ return null;
+}
+function cleanText(value){
+ return (value||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+}
+function queryTerms(q){
+ return q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>2&&!['what','when','where','which','who','does','this','that','with','from','about','explain','tell','give','please','how','why','the','and','for','are','can'].includes(w));
+}
+function scoreText(text,terms){
+ const s=(text||'').toLowerCase();
+ return terms.reduce((n,t)=>n+(s.includes(t)?1:0),0);
+}
+function selectSentences(text,q,limit=5){
+ const terms=queryTerms(q);
+ const sentences=(text||'').replace(/\s+/g,' ').split(/(?<=[.!?])\s+/).filter(s=>s.length>35);
+ return sentences.map((s,i)=>({s,i,score:scoreText(s,terms)}))
+   .sort((a,b)=>b.score-a.score||a.i-b.i).slice(0,limit)
+   .sort((a,b)=>a.i-b.i).map(x=>x.s);
+}
+async function wikiSearch(q){
+ const u=new URL('https://en.wikipedia.org/w/rest.php/v1/search/page');
+ u.searchParams.set('q',q);u.searchParams.set('limit','5');
+ const r=await fetch(u,{headers:{'Accept':'application/json'}});
+ if(!r.ok)throw new Error('Wikipedia search failed');
+ const data=await r.json();
+ const pages=(data.pages||[]).slice(0,4);
+ const items=await Promise.all(pages.map(async p=>{
+   try{
+     const x=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(p.title.replace(/ /g,'_')));
+     if(!x.ok)return null;
+     const d=await x.json();
+     return {title:d.title||p.title,extract:d.extract||p.excerpt||'',url:d.content_urls?.desktop?.page||('https://en.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_'))),source:'Wikipedia'};
+   }catch{return null}
+ }));
+ return items.filter(x=>x&&x.extract);
+}
+async function wikidataSearch(q){
+ const u=new URL('https://www.wikidata.org/w/api.php');
+ u.searchParams.set('action','wbsearchentities');u.searchParams.set('search',q);
+ u.searchParams.set('language','en');u.searchParams.set('format','json');
+ u.searchParams.set('limit','5');u.searchParams.set('origin','*');
+ const r=await fetch(u);
+ if(!r.ok)throw new Error('Wikidata search failed');
+ const d=await r.json();
+ return (d.search||[]).slice(0,4).map(x=>({
+   title:x.label||'Wikidata result',
+   extract:[x.description,x.aliases?.length?'Also known as: '+x.aliases.slice(0,3).join(', '):''].filter(Boolean).join('. '),
+   url:'https://www.wikidata.org/wiki/'+x.id,source:'Wikidata'
+ })).filter(x=>x.extract);
+}
+function composeAnswer(q,items){
+ const terms=queryTerms(q);
+ const ranked=items.map(item=>({...item,score:scoreText(item.title+' '+item.extract,terms)}))
+   .sort((a,b)=>b.score-a.score);
+ const best=ranked[0];
+ if(!best)return null;
+ const facts=[];
+ for(const item of ranked){
+   const sentences=selectSentences(item.extract,q,3);
+   for(const sentence of sentences){
+     if(!facts.some(f=>f.toLowerCase()===sentence.toLowerCase()))facts.push(sentence);
+   }
+ }
+ const lead=/^why\b/i.test(q)?'Here is the science behind it: ':
+   /^how\b/i.test(q)?'Here is how it works: ':
+   /^(what|who|when|where)\b/i.test(q)?'Here is the explanation: ':
+   'Here is a summary of the topic: ';
+ const chosen=facts.slice(0,5);
+ if(!chosen.length)chosen.push(best.extract);
+ let body=lead+chosen.join(' ');
+ if(chosen.length===1&&best.extract.length>chosen[0].length)body+=' '+best.extract;
+ return {text:body,items:ranked.slice(0,4)};
+}
+async function webAnswer(q){
+ const results=await Promise.allSettled([wikiSearch(q),wikidataSearch(q)]);
+ const combined=results.flatMap(x=>x.status==='fulfilled'?x.value:[]);
+ const unique=combined.filter((x,i,a)=>a.findIndex(y=>y.title.toLowerCase()===x.title.toLowerCase())===i);
+ if(!unique.length) return null;
+ return composeAnswer(q,unique);
+}
+function addWebResults(result,question='',correction=''){
+ const b=document.createElement('div');b.className='bubble bot';
+ const answer=document.createElement('div');answer.textContent=correction+emotionalPrefix(question)+result.text;
+ b.appendChild(answer);
+ const heading=document.createElement('div');heading.style.cssText='margin-top:14px;color:#8de8f0;font-weight:800';heading.textContent='Sources used';
+ b.appendChild(heading);
+ result.items.forEach((item,index)=>{
+   const row=document.createElement('div');row.style.cssText='margin-top:8px;font-size:12px';
+   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';
+   link.textContent=(index+1)+'. '+item.title+' ('+item.source+')';
+   link.style.cssText='color:#8de8f0;font-weight:700';
+   row.appendChild(link);b.appendChild(row);
+ });
+ const note=document.createElement('div');note.style.cssText='margin-top:12px;color:#9bb1c9;font-size:11px';
+ note.textContent='This is a search-based explanation assembled from reference material, not a generated AI response. Check the sources for important details.';
+ b.appendChild(note);
+ chat.appendChild(b);chat.scrollTop=chat.scrollHeight;
+}
+async function ask(){
+ const q=input.value.trim();if(!q)return;
+ addBubble(q,'user');input.value='';send.disabled=true;send.textContent='THINKING…';
+ try{
+   const typoResult=correctTypos(q);
+   const normalizedQuestion=normalizeSlang(typoResult.text);
+   const correction=correctionNote(q,typoResult.text);
+   const chatReply=handleChatIntent(typoResult.text);
+   if(chatReply){
+     addBubble(correction+chatReply,'bot');
+   }else{
+     const isDetailFollowUp=/^(detail|details|in detail|explain more|more details|tell me more|elaborate|go deeper|explain it more|more explanation|describe more)$/.test(normalizedQuestion)
+       || /^(explain|tell me|describe) (it|that|this) in detail$/.test(normalizedQuestion);
+     if(isDetailFollowUp&&!lastTopicQuestion){
+       addBubble('Ask me a question first, then say “detail” and I can expand on it.','bot');
+     }else{
+       const identityQuestion=/\b(who\s+(made|created|built|developed)\s+(you|scibot)|who\s+are\s+your\s+(creators|developers|makers)|who\s+is\s+behind\s+scibot|who\s+is\s+the\s+creator\s+of\s+scibot)\b/i.test(normalizedQuestion);
+       const identityDetail=isDetailFollowUp&&/\b(scibot|you|creator|team|arvant)\b/i.test(lastTopicQuestion);
+       if(identityQuestion){
+         lastTopicQuestion=q;
+         const identity='I was created by Team ARVANT, a team of three Class 8 students from The Avenue Public School in India: Anant, Anurag, and Vedant. I’m SciBot, a science-focused assistant designed to make learning easier and more interesting!';
+         addBubble(correction+identity,'bot');
+         aiConversation.push({role:'user',content:typoResult.text},{role:'assistant',content:identity});
+       }else if(identityDetail){
+         const detail='Team ARVANT is the three-member student team behind SciBot. The team members are Anant, Anurag, and Vedant, students of Class 8 at The Avenue Public School in India. SciBot is their science-focused learning assistant.';
+         addBubble(correction+detail,'bot');
+         aiConversation.push({role:'user',content:'Tell me more about SciBot and its creators.'},{role:'assistant',content:detail});
+       }else{
+         if(!isDetailFollowUp)lastTopicQuestion=typoResult.text;
+         const prompt=isDetailFollowUp
+           ? 'Please explain the previous topic in more detail. Add useful examples and clarify the important points.'
+           : typoResult.text;
+         send.textContent='LOADING AI…';
+         const waitingBubble=addBubble(
+           localAIGenerator ? 'Thinking…' : 'Preparing SciBot’s local AI. The first launch downloads the model files; progress will appear here.',
+           'bot'
+         );
+         activeAIWaitingBubble=waitingBubble;
+         try{
+           const aiAnswer=await generateLocalAnswer(prompt);
+           waitingBubble.remove();
+           activeAIWaitingBubble=null;
+           addBubble(correction+emotionalPrefix(q)+aiAnswer,'bot');
+         }catch(aiError){
+           waitingBubble.remove();
+           activeAIWaitingBubble=null;
+           // Keep SciBot useful if model download or local inference is unavailable.
+           if(aiConversation.length&&aiConversation[aiConversation.length-1].role==='user')aiConversation.pop();
+           const prepared=isDetailFollowUp?null:answer(normalizedQuestion);
+           if(prepared){
+             addBubble(correction+emotionalPrefix(q)+prepared,'bot');
+             addBubble('Local AI could not start, so I used SciBot’s built-in science explanation instead.','bot');
+           }else{
+             send.textContent='SEARCHING…';
+             const result=await webAnswer(isDetailFollowUp?lastTopicQuestion:normalizedQuestion);
+             if(result){
+               if(isDetailFollowUp)addBubble('Here is a more detailed explanation of "'+lastTopicQuestion+'":','bot');
+               addWebResults(result,q,correction);
+             }else{
+               addBubble(correction+'My local AI could not start, and the reference search did not return a useful result. Check your connection, then try again.','bot');
+             }
+           }
+         }
+       }
+     }
+   }
+ }catch(error){
+   addBubble('SciBot ran into a problem while answering. Please try again.','bot');
+ }finally{
+   send.disabled=false;send.textContent='ASK ↗';input.focus();
+ }
+}
+send.addEventListener('click',ask);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{input.value=c.textContent;ask()}));
+
+// Self-contained virtual lab simulations: no external libraries or API keys.
+(()=>{
+ const canvas=document.getElementById('labCanvas'); if(!canvas)return;
+ const ctx=canvas.getContext('2d'), controls=document.getElementById('labControls'), explain=document.getElementById('labExplain');
+ const tabs=[...document.querySelectorAll('.lab-tab')]; let current='gravity',values={height:80,gravity:9.8,voltage:6,angle:35, speed:1},running=true,frame=0;
+ const specs={
+ gravity:{title:'Gravity experiment',desc:'Gravity accelerates falling objects toward Earth. Change the starting height or gravitational strength and watch the ball fall.',controls:[['height','Drop height',20,220,5,'m'],['gravity','Gravity',1,20,.1,'m/s²']]},
+ circuit:{title:'Simple electric circuit',desc:'A battery pushes electric charge around a closed circuit. Increase voltage to make the bulb brighter. Open or close the switch to control the current.',controls:[['voltage','Battery voltage',1,12,1,'V']]},
+ reflection:{title:'Law of reflection',desc:'The angle of incidence equals the angle of reflection, measured from the normal (the line perpendicular to the mirror). Change the incoming angle.',controls:[['angle','Angle of incidence',10,80,1,'°']]},
+ solar:{title:'Solar system model',desc:'Watch a simplified model of Earth orbiting the Sun. Change the animation speed. The sizes and distances are not to scale.',controls:[['speed','Orbit speed',0,3,.1,'×']]}
+ };
+ function makeControls(){const spec=specs[current];controls.innerHTML='';spec.controls.forEach(([key,label,min,max,step,unit])=>{const wrap=document.createElement('div');wrap.className='lab-control';const lab=document.createElement('label');const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.id='val-'+key;val.textContent=values[key]+ ' '+unit;lab.append(name,val);const input=document.createElement('input');input.type='range';input.min=min;input.max=max;input.step=step;input.value=values[key];input.addEventListener('input',()=>{values[key]=Number(input.value);val.textContent=values[key]+' '+unit;draw()});wrap.append(lab,input);controls.append(wrap)});
+ if(current==='circuit'){const b=document.createElement('button');b.className='lab-action';b.textContent=running?'Open switch':'Close switch';b.onclick=()=>{running=!running;b.textContent=running?'Open switch':'Close switch';draw()};controls.append(b)}
+ if(current==='solar'){const b=document.createElement('button');b.className='lab-action';b.textContent=running?'Pause orbit':'Resume orbit';b.onclick=()=>{running=!running;b.textContent=running?'Pause orbit':'Resume orbit'};controls.append(b)}
+ explain.innerHTML='<strong>'+spec.title+':</strong> '+spec.desc;
+ }
+ function line(x1,y1,x2,y2,color='#d7eaff',w=2){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+ function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+ function draw(){ctx.clearRect(0,0,760,260);ctx.fillStyle='#071426';ctx.fillRect(0,0,760,260);ctx.font='14px Arial';ctx.fillStyle='#cce6fa';
+ if(current==='gravity'){
+  line(70,225,690,225,'#6de0b1',4);ctx.fillStyle='#9db2ca';ctx.fillText('GROUND',620,247);const y=225-values.height;line(210,25,210,225,'#294260',1);line(202,y,218,y,'#53d6e8',2);circle(210,y,13,'#53d6e8');ctx.fillStyle='#edf6ff';ctx.fillText('Ball',235,y+5);ctx.fillStyle='#9db2ca';ctx.fillText('Starting height: '+values.height+' m',35,28);ctx.fillText('Gravity: '+values.gravity+' m/s²',35,49);ctx.fillStyle='#6de0b1';ctx.fillText('Stronger gravity means greater downward acceleration.',340,90);
+ } else if(current==='circuit'){
+  const col=running?'#53d6e8':'#73869b';ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(230,75);ctx.lineTo(530,75);ctx.lineTo(530,185);ctx.lineTo(230,185);ctx.lineTo(230,75);ctx.stroke();line(230,112,230,148,'#53d6e8',5);line(214,120,214,140,'#53d6e8',2);ctx.fillStyle='#edf6ff';ctx.fillText('Battery',165,105);line(360,75,390,75,'#53d6e8',3);line(390,75,420,48,'#53d6e8',3);ctx.fillText('Switch',365,35);circle(530,130,25,running?'#ffd66b':'#53657a');if(running){circle(530,130,13,'#fff2ad');ctx.shadowColor='#ffd66b';ctx.shadowBlur=25;circle(530,130,10,'#fff7c2');ctx.shadowBlur=0}ctx.fillText('Bulb',565,135);ctx.fillStyle=running?'#6de0b1':'#ffb4a8';ctx.fillText(running?'Circuit closed • bulb ON':'Circuit open • bulb OFF',275,225);ctx.fillStyle='#9db2ca';ctx.fillText('Voltage: '+values.voltage+' V',35,28);
+ } else if(current==='reflection'){
+  const ox=380,oy=130,a=values.angle*Math.PI/180;line(95,130,665,130,'#d7eaff',4);ctx.fillStyle='#9db2ca';ctx.fillText('MIRROR',350,155);line(ox,25,ox,235,'#53d6e8',1);ctx.fillText('NORMAL',390,30);const L=190;line(ox-L*Math.sin(a),oy-L*Math.cos(a),ox,oy,'#ffbd69',4);line(ox,oy,ox+L*Math.sin(a),oy-L*Math.cos(a),'#6de0b1',4);circle(ox,oy,5,'#fff');ctx.fillStyle='#ffbd69';ctx.fillText('Incoming: '+values.angle+'°',70,40);ctx.fillStyle='#6de0b1';ctx.fillText('Reflected: '+values.angle+'°',520,40);ctx.fillStyle='#9db2ca';ctx.fillText('Angles are measured from the normal.',250,245);
+ } else if(current==='solar'){
+  const cx=380,cy=130;circle(cx,cy,27,'#ffcc55');ctx.shadowColor='#ffb52e';ctx.shadowBlur=24;circle(cx,cy,22,'#ffdc70');ctx.shadowBlur=0;ctx.strokeStyle='#42617e';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx,cy,150,82,0,0,Math.PI*2);ctx.stroke();const ang=frame*.012*values.speed;const ex=cx+150*Math.cos(ang),ey=cy+82*Math.sin(ang);circle(ex,ey,11,'#53a7ff');circle(ex+15,ey-5,3,'#c9a6ff');ctx.fillStyle='#edf6ff';ctx.fillText('Sun',cx-14,cy+48);ctx.fillText('Earth',ex+15,ey+4);ctx.fillStyle='#9db2ca';ctx.fillText('Simplified orbit • not to scale',25,28);
+ }
+ }
+ tabs.forEach(t=>t.addEventListener('click',()=>{current=t.dataset.lab;tabs.forEach(x=>x.classList.toggle('active',x===t));running=true;makeControls();draw()}));
+ makeControls();draw();function animate(){if(current==='solar'&&running&&values.speed>0){frame++;draw()}requestAnimationFrame(animate)}animate();
+})();
+
+</script>
+</body></html>
